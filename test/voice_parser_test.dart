@@ -416,4 +416,64 @@ void main() {
 
     expect(command, isNull);
   });
+
+  test('conserva ceros iniciales en números hablados', () {
+    final command = VoiceParser(lotteries: _lotteries).parse(
+      const VoiceResult(
+        text: 'Risaralda, numero 0024, precio 3000',
+        isFinal: true,
+      ),
+    );
+
+    expect(command?.number, 24);
+    expect(command?.numberText, '0024');
+  });
+
+  test('conserva ceros iniciales en bloques separados', () {
+    final command = VoiceParser(lotteries: _lotteries).parse(
+      const VoiceResult(
+        text: 'Risaralda, numero 00 24, precio 3000',
+        isFinal: true,
+      ),
+    );
+
+    expect(command?.number, 24);
+    expect(command?.numberText, '0024');
+  });
+
+  test('conserva un cero inicial individual', () {
+    final command = VoiceParser(lotteries: _lotteries).parse(
+      const VoiceResult(
+        text: 'Risaralda, numero 024, precio 3000',
+        isFinal: true,
+      ),
+    );
+
+    expect(command?.number, 24);
+    expect(command?.numberText, '024');
+  });
+
+  test('conserva ceros iniciales expresados en palabras', () {
+    final command = VoiceParser(lotteries: _lotteries).parse(
+      const VoiceResult(
+        text: 'Risaralda, numero cero cero veinte y cuatro, precio 3000',
+        isFinal: true,
+      ),
+    );
+
+    expect(command?.number, 24);
+    expect(command?.numberText, '0024');
+  });
+
+  test('conserva ceros en números compuestos', () {
+    final command = VoiceParser(lotteries: _lotteries).parse(
+      const VoiceResult(
+        text: 'Risaralda, numero combinado 0 0 24, precio 3000',
+        isFinal: true,
+      ),
+    );
+
+    expect(command?.number, 24);
+    expect(command?.numberText, '0024');
+  });
 }

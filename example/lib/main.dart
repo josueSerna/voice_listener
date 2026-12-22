@@ -84,6 +84,7 @@ class _VoiceListenerPageState extends State<VoiceListenerPage> {
           LotteryRecord(
             lottery: command.lottery,
             number: command.number,
+            numberText: command.numberText,
             amount: command.amount,
           ),
         );
@@ -96,6 +97,7 @@ class _VoiceListenerPageState extends State<VoiceListenerPage> {
           LotteryRecord(
             lottery: command.lottery,
             number: command.number,
+            numberText: command.numberText,
             amount: command.amount,
           ),
         );
@@ -105,11 +107,14 @@ class _VoiceListenerPageState extends State<VoiceListenerPage> {
           previous: LotteryRecord(
             lottery: command.previousLottery!,
             number: command.previousNumber!,
+            numberText:
+                command.previousNumberText ?? command.previousNumber.toString(),
             amount: command.previousAmount!,
           ),
           replacement: LotteryRecord(
             lottery: command.lottery,
             number: command.number,
+            numberText: command.numberText,
             amount: command.amount,
           ),
         );
@@ -181,7 +186,7 @@ class _VoiceListenerPageState extends State<VoiceListenerPage> {
                   style: const TextStyle(fontSize: 22),
                 ),
                 Text(
-                  'Número: ${_command!.number}',
+                  'Número: ${_command!.numberText.isNotEmpty ? _command!.numberText : _command!.number}',
                   style: const TextStyle(fontSize: 22),
                 ),
                 Text(
@@ -208,7 +213,7 @@ class _VoiceListenerPageState extends State<VoiceListenerPage> {
               else
                 ..._recordStore.records.map(
                   (record) => Text(
-                    '${record.lottery} | Número: ${record.number} | '
+                    '${record.lottery} | Número: ${record.numberText.isNotEmpty ? record.numberText : record.number} | '
                     'Precio: ${AmountFormatter.format(record.amount)}',
                     style: const TextStyle(fontSize: 16),
                   ),

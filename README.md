@@ -117,6 +117,8 @@ En ese caso `isCombined` sera `true`. Un numero dicho en un solo bloque deja
 En una edicion tambien se conserva `previousIsCombined` para el numero anterior.
 
 El numero despues de `numero` se limpia para evitar puntos o comas accidentales,
+conservando los ceros iniciales en `numberText`. Por ejemplo, `0024` produce
+`number: 24` y `numberText: "0024"`.
 por ejemplo `.100.000` se interpreta como `100000`.
 
 ## Formato de montos

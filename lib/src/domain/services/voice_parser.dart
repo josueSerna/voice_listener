@@ -10,7 +10,7 @@ class VoiceParser {
       '(?:\\s+(?:y\\s+)?(?:[\\d.,]+|$_numberWordPattern|mil|millon(?:es)?|billon(?:es)?))*';
   static const _numberPattern =
       '(?:[.,\\d]+(?:\\s+[.,\\d]+){0,2}|$_numberWordPattern'
-      '(?:\\s+y\\s+$_numberWordPattern)?)';
+      '(?:\\s+(?:y\\s+)?$_numberWordPattern){0,9})';
 
   final List<Lottery> lotteries;
   late final RegExp _editPattern;
@@ -80,6 +80,7 @@ class VoiceParser {
         action: VoiceCommandAction.add,
         lottery: _canonicalNames[combinedMatch.group(1)!]!,
         number: number,
+        numberText: _numberText(numberText, number),
         amount: amount,
         isCombined: true,
       );
@@ -110,6 +111,7 @@ class VoiceParser {
       action: action,
       lottery: _canonicalNames[match.group(2)!]!,
       number: number,
+      numberText: _numberText(numberText, number),
       amount: amount,
       isCombined: false,
     );
@@ -165,10 +167,12 @@ class VoiceParser {
       action: VoiceCommandAction.edit,
       lottery: _canonicalNames[match.group(4)!]!,
       number: newNumber,
+      numberText: _numberText(newNumberText, newNumber),
       amount: newAmount,
       isCombined: false,
       previousLottery: _canonicalNames[match.group(1)!]!,
       previousNumber: previousNumber,
+      previousNumberText: _numberText(previousNumberText, previousNumber),
       previousAmount: previousAmount,
       previousIsCombined: false,
     );
@@ -234,6 +238,19 @@ class VoiceParser {
     final parsed = total + current;
     print('[VoiceParser] _parseNumber palabras resultado: $parsed');
     return parsed == 0 && !words.contains('cero') ? null : parsed;
+  }
+
+  String _numberText(String value, int parsed) {
+    final digits = value.replaceAll(RegExp(r'[\s.,]'), '');
+    if (int.tryParse(digits) != null) {
+      return digits;
+    }
+
+    final words = value.trim().split(RegExp(r'\s+'));
+    final leadingZeros = words.takeWhile((word) => word == 'cero').length;
+    return leadingZeros > 0
+        ? '${'0' * leadingZeros}${parsed == 0 ? '' : parsed}'
+        : parsed.toString();
   }
 
   static const _smallNumberWords = <String, int>{
